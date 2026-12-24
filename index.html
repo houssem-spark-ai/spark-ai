@@ -1,0 +1,2638 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>SPARK AI</title>
+    <style>
+      * {
+        box-sizing: border-box;
+        margin: 0;
+        padding: 0;
+      }
+      :root {
+        --bg: #f8f7ff;
+        --card: #fff;
+        --text: #1a1a2e;
+        --muted: #6b7280;
+        --border: #e9e7ff;
+        --hover: #f3f0ff;
+      }
+      body.dark {
+        --bg: #0f0f1a;
+        --card: #1a1a2e;
+        --text: #f1f1f1;
+        --muted: #a1a1b3;
+        --border: #2a2a45;
+        --hover: #252545;
+      }
+      body {
+        font-family: "Segoe UI", Tahoma, Arial;
+        background: var(--bg);
+        color: var(--text);
+        height: 100vh;
+        display: flex;
+        flex-direction: column;
+        overflow: hidden;
+      }
+      header {
+        height: 60px;
+        background: var(--card);
+        border-bottom: 1px solid var(--border);
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: 0 16px;
+      }
+      .logo {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        font-weight: 900;
+        font-size: 20px;
+      }
+      .logo-icon,
+      .big-logo {
+        border-radius: 50%;
+        background: linear-gradient(135deg, #a78bfa, #67e8f9);
+        display: grid;
+        place-items: center;
+        color: #fff;
+      }
+      .logo-icon {
+        width: 36px;
+        height: 36px;
+      }
+      .logo span {
+        background: linear-gradient(90deg, #7c3aed, #06b6d4);
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+      }
+      .icon-btn {
+        width: 40px;
+        height: 40px;
+        border: 0;
+        background: var(--hover);
+        border-radius: 50%;
+        cursor: pointer;
+        color: var(--text);
+        font-size: 18px;
+      }
+      .top-actions {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+      }
+      .menu-wrap {
+        position: relative;
+      }
+      .menu {
+        position: absolute;
+        left: 0;
+        top: 48px;
+        width: 300px;
+        max-height: 85vh;
+        overflow: auto;
+        background: var(--card);
+        border: 1px solid var(--border);
+        border-radius: 16px;
+        box-shadow: 0 10px 40px #0002;
+        padding: 12px;
+        display: none;
+        z-index: 100;
+      }
+      .menu.open {
+        display: block;
+      }
+      .menu label {
+        font-size: 12px;
+        color: var(--muted);
+      }
+      .menu input,
+      .menu select,
+      .menu textarea {
+        width: 100%;
+        padding: 10px;
+        border: 1px solid var(--border);
+        border-radius: 10px;
+        margin: 6px 0;
+        background: var(--card);
+        color: var(--text);
+        font-family: inherit;
+      }
+      .menu button {
+        width: 100%;
+        padding: 10px;
+        border: 0;
+        border-radius: 10px;
+        background: linear-gradient(90deg, #7c3aed, #06b6d4);
+        color: #fff;
+        font-weight: bold;
+        cursor: pointer;
+        margin: 4px 0;
+        font-family: inherit;
+      }
+      .menu-item {
+        padding: 11px;
+        border-radius: 10px;
+        cursor: pointer;
+        font-size: 14px;
+      }
+      .menu-item:hover {
+        background: var(--hover);
+      }
+      .layout {
+        flex: 1;
+        display: flex;
+        overflow: hidden;
+      }
+      .sidebar {
+        width: 260px;
+        background: var(--card);
+        border-left: 1px solid var(--border);
+        display: flex;
+        flex-direction: column;
+        flex-shrink: 0;
+      }
+      .sidebar.hidden {
+        width: 0;
+        overflow: hidden;
+        border: 0;
+      }
+      .side-head {
+        padding: 14px;
+        border-bottom: 1px solid var(--border);
+        display: flex;
+        justify-content: space-between;
+      }
+      .new-chat-btn {
+        width: calc(100% - 24px);
+        margin: 12px;
+        padding: 11px;
+        border: 0;
+        border-radius: 12px;
+        background: linear-gradient(90deg, #7c3aed, #06b6d4);
+        color: #fff;
+        font-weight: bold;
+        cursor: pointer;
+        font-family: inherit;
+      }
+      .history {
+        flex: 1;
+        overflow: auto;
+        padding: 8px;
+      }
+      .hist-item {
+        padding: 11px;
+        border-radius: 12px;
+        cursor: pointer;
+        font-size: 13px;
+        display: flex;
+        justify-content: space-between;
+        gap: 8px;
+      }
+      .hist-item:hover,
+      .hist-item.active {
+        background: var(--hover);
+      }
+      .hist-item span {
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+        flex: 1;
+      }
+      .main {
+        flex: 1;
+        display: flex;
+        flex-direction: column;
+        overflow: hidden;
+        min-width: 0;
+      }
+      .chat {
+        flex: 1;
+        overflow: auto;
+        padding: 20px 16px;
+        display: flex;
+        flex-direction: column;
+        gap: 12px;
+        max-width: 800px;
+        width: 100%;
+        margin: auto;
+      }
+      .welcome {
+        text-align: center;
+        margin: auto 0;
+        padding: 30px 0;
+      }
+      .big-logo {
+        width: 72px;
+        height: 72px;
+        font-size: 32px;
+        margin: 0 auto 16px;
+      }
+      .welcome p {
+        color: var(--muted);
+        line-height: 1.8;
+      }
+      .sugg {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+        justify-content: center;
+        margin-top: 18px;
+      }
+      .sugg button {
+        padding: 9px 14px;
+        border-radius: 20px;
+        border: 1px solid var(--border);
+        background: var(--card);
+        color: var(--text);
+        cursor: pointer;
+        font-family: inherit;
+      }
+      .m {
+        max-width: 85%;
+        padding: 12px 16px;
+        border-radius: 18px;
+        line-height: 1.8;
+        font-size: 15px;
+        white-space: pre-wrap;
+        word-break: break-word;
+      }
+      .m.bot {
+        background: var(--card);
+        border: 1px solid var(--border);
+        align-self: flex-start;
+        border-bottom-right-radius: 6px;
+      }
+      .m.user {
+        background: linear-gradient(135deg, #7c3aed, #06b6d4);
+        color: #fff;
+        align-self: flex-end;
+        border-bottom-left-radius: 6px;
+      }
+      .m img.gen {
+        width: 100%;
+        max-width: 420px;
+        border-radius: 14px;
+        display: block;
+        margin-top: 8px;
+      }
+      .m iframe {
+        width: 100%;
+        max-width: 480px;
+        height: 300px;
+        border: 0;
+        border-radius: 14px;
+        margin-top: 8px;
+        display: block;
+      }
+      .m a.dl {
+        display: inline-block;
+        margin-top: 8px;
+        color: #7c3aed;
+        font-weight: bold;
+      }
+      .attach {
+        width: 40px;
+        height: 40px;
+        border-radius: 50%;
+        border: 0;
+        background: var(--hover);
+        cursor: pointer;
+        font-size: 17px;
+        flex-shrink: 0;
+      }
+      .recording {
+        background: #ef4444 !important;
+        color: #fff;
+        animation: pulse 1s infinite;
+      }
+      @keyframes pulse {
+        50% {
+          transform: scale(1.15);
+        }
+      }
+      #preview {
+        display: none;
+        align-items: center;
+        gap: 8px;
+        padding: 6px 10px;
+      }
+      #preview img {
+        width: 44px;
+        height: 44px;
+        object-fit: cover;
+        border-radius: 10px;
+      }
+      .feedback {
+        align-self: flex-start;
+        display: flex;
+        gap: 6px;
+      }
+      .feedback button {
+        border: 1px solid var(--border);
+        background: var(--card);
+        border-radius: 20px;
+        padding: 4px 10px;
+        cursor: pointer;
+      }
+      .input-area {
+        padding: 12px 16px 16px;
+        max-width: 800px;
+        width: 100%;
+        margin: auto;
+      }
+      .input-box {
+        background: var(--card);
+        border: 1px solid var(--border);
+        border-radius: 28px;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        padding: 6px 6px 6px 14px;
+      }
+      .input-box input {
+        flex: 1;
+        border: 0;
+        outline: 0;
+        font-size: 15px;
+        font-family: inherit;
+        background: transparent;
+        color: var(--text);
+        padding: 10px 0;
+      }
+      .send {
+        width: 42px;
+        height: 42px;
+        border-radius: 50%;
+        border: 0;
+        background: linear-gradient(135deg, #7c3aed, #06b6d4);
+        color: #fff;
+        font-size: 18px;
+        cursor: pointer;
+      }
+      .hint {
+        text-align: center;
+        color: var(--muted);
+        font-size: 11px;
+        margin-top: 8px;
+      }
+      .dot {
+        width: 8px;
+        height: 8px;
+        border-radius: 50%;
+        background: #ef4444;
+      }
+      .dot.on {
+        background: #22c55e;
+      }
+      .login-screen {
+        position: fixed;
+        inset: 0;
+        background: var(--bg);
+        z-index: 200;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 20px;
+      }
+      .login-card {
+        background: var(--card);
+        border: 1px solid var(--border);
+        border-radius: 24px;
+        padding: 32px 24px;
+        max-width: 420px;
+        width: 100%;
+        text-align: center;
+        box-shadow: 0 20px 50px #0002;
+      }
+      .google-btn {
+        width: 100%;
+        padding: 13px;
+        border: 1px solid var(--border);
+        border-radius: 14px;
+        background: #fff;
+        color: #1a1a2e;
+        font-weight: bold;
+        cursor: pointer;
+        font-family: inherit;
+        margin-top: 18px;
+      }
+      .user-pill {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        background: var(--hover);
+        padding: 5px 10px;
+        border-radius: 30px;
+        font-size: 13px;
+        font-weight: bold;
+        cursor: pointer;
+      }
+      .user-pill img {
+        width: 30px;
+        height: 30px;
+        border-radius: 50%;
+      }
+      @media (max-width: 750px) {
+        .sidebar {
+          position: absolute;
+          right: 0;
+          top: 60px;
+          bottom: 0;
+          z-index: 50;
+        }
+      }
+    </style>
+    <link rel="preconnect" href="https://openrouter.ai" />
+    <link rel="preconnect" href="https://api.keyapiaifree.com" />
+    <link rel="dns-prefetch" href="https://nominatim.openstreetmap.org" />
+  </head>
+  <body>
+    <div class="login-screen" id="loginScreen">
+      <div class="login-card">
+        <div class="big-logo">✦</div>
+        <h1>SPARK AI</h1>
+        <p style="color: var(--muted); margin: 10px 0; line-height: 1.8">
+          مرحبا بيك في ذكاء تونسي 🇹🇳<br />ذاكرة + انترنت + تطوير ذاتي
+        </p>
+
+        <button class="google-btn" onclick="openAccounts()">
+          الدخول بحساب Google
+        </button>
+        <div
+          id="accountPicker"
+          style="
+            display: none;
+            text-align: right;
+            margin-top: 12px;
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            padding: 14px;
+          "
+        >
+          <div style="font-weight: bold">اختر حسابًا</div>
+          <div id="savedAccounts"></div>
+          <input
+            id="accName"
+            placeholder="الاسم"
+            style="
+              width: 100%;
+              padding: 11px;
+              border-radius: 12px;
+              border: 1px solid var(--border);
+              margin-top: 10px;
+              font-family: inherit;
+            "
+          />
+          <input
+            id="accEmail"
+            placeholder="xpito@gmail.com"
+            style="
+              width: 100%;
+              padding: 11px;
+              border-radius: 12px;
+              border: 1px solid var(--border);
+              margin-top: 8px;
+              direction: ltr;
+              font-family: inherit;
+            "
+          />
+          <input
+            id="accPass"
+            type="password"
+            placeholder="كلمة السر متاع SPARK (موش متاع Google!)"
+            style="
+              width: 100%;
+              padding: 11px;
+              border-radius: 12px;
+              border: 1px solid var(--border);
+              margin-top: 8px;
+              font-family: inherit;
+            "
+          />
+          <button class="google-btn" onclick="addAccount()">
+            🔐 ادخل / اعمل حساب
+          </button>
+        </div>
+        <button class="google-btn" onclick="guestLogin()">
+          👤 كمّل كضيف من غير Gmail
+        </button>
+        <p
+          style="
+            font-size: 11px;
+            color: var(--muted);
+            margin-top: 14px;
+            line-height: 1.7;
+          "
+        >
+          محادثاتك وذاكرتك يتحفظو في جهازك برك.
+        </p>
+      </div>
+    </div>
+
+    <header>
+      <div style="display: flex; align-items: center; gap: 10px">
+        <button class="icon-btn" onclick="toggleSidebar()">☰</button>
+        <div class="logo">
+          <div class="logo-icon">✦</div>
+          SPARK <span>AI</span>
+        </div>
+      </div>
+      <div class="top-actions">
+        <span id="statusDot" class="dot"></span
+        ><span id="statusText" style="font-size: 12px; color: var(--muted)"
+          >محلي</span
+        >
+        <button class="icon-btn" onclick="toggleTheme()" id="themeBtn">
+          🌙</button
+        ><button class="icon-btn" onclick="newChat()">✏</button>
+        <div id="userArea"></div>
+        <div class="menu-wrap">
+          <button class="icon-btn" onclick="toggleMenu(event)">⋮</button>
+          <div class="menu" id="menu">
+            <div class="menu-item" onclick="newChat()">➕ محادثة جديدة</div>
+            <label>🔑 مفتاح OpenRouter (للجودة القصوى ⭐)</label
+            ><input
+              id="orKeyInput"
+              type="password"
+              placeholder="sk-or-v1-..."
+              autocomplete="off"
+            />
+            <div id="keyInfo" style="font-size: 11px; color: var(--muted)">
+              من غير مفتاح يخدم مجاني، بالمفتاح الجودة أقوى
+            </div>
+            <button onclick="saveKey()">حفظ و تفعيل</button
+            ><button
+              onclick="deleteKey()"
+              style="background: #fef2f2; color: #dc2626"
+            >
+              🗑 مسح المفتاح</button
+            ><label>🧠 الموديل</label
+            ><select id="orModel">
+              <option value="qwen/qwen3-235b-a22b:free">
+                Qwen 3 - 235B مجاني ⭐
+              </option>
+              <option value="meta-llama/llama-3.3-70b-instruct:free">
+                Llama 3.3 مجاني 🦙
+              </option>
+              <option value="openrouter/free">Auto مجاني</option>
+            </select>
+            <label>👶👴 الفئة العمرية</label
+            ><select id="ageMode">
+              <option value="auto">تلقائي حسب السؤال</option>
+              <option value="child">طفل: بسيط ومرح وأمثلة</option>
+              <option value="teen">مراهق / تلميذ: دروس وتمارين</option>
+              <option value="adult">راشد: كامل ومفصل</option>
+              <option value="elder">كبير في السن: واضح وبشوية</option>
+            </select>
+            <label>🎭 الشخصية</label
+            ><select id="persona">
+              <option value="funny Tunisian">😂 مضحك تونسي</option>
+              <option value="professional">👔 محترف</option>
+              <option value="motivational coach">🔥 مدرب</option>
+              <option value="patient teacher">📚 معلم</option>
+            </select>
+            <label
+              ><input
+                type="checkbox"
+                id="onlineToggle"
+                checked
+                style="width: auto"
+              />
+              🌐 بحث في الانترنت</label
+            ><br />
+            <label
+              ><input type="checkbox" id="reviewToggle" style="width: auto" />
+              🔍 يراجع جوابو وحدو (أبطأ)</label
+            >
+            <label>🧠 ذاكرتو عليك (ينجم يطوّرها وحدو)</label
+            ><textarea
+              id="memoryBox"
+              rows="4"
+              placeholder="فارغة توا... قول: تذكّر أنا اسمي..."
+            ></textarea>
+            <button onclick="saveMemory()">حفظ الذاكرة</button
+            ><button
+              onclick="clearMemory()"
+              style="background: #fef2f2; color: #dc2626"
+            >
+              مسح الذاكرة
+            </button>
+            <label>📈 تطوّرو بنفسو</label>
+            <div id="xpBox" style="font-size: 12px; padding: 6px 0"></div>
+            <button onclick="exportChat()">⬇️ نزّل المحادثة</button>
+            <div class="menu-item" onclick="logout()">🚪 خروج</div>
+            <div class="menu-item" onclick="clearAll()">🧹 مسح الكل</div>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <div class="layout">
+      <div class="sidebar" id="sidebar">
+        <div class="side-head">
+          <b>💬 محادثاتي</b><span id="countLabel">0</span>
+        </div>
+        <button class="new-chat-btn" onclick="newChat()">+ محادثة جديدة</button>
+        <div class="history" id="history"></div>
+      </div>
+      <div class="main">
+        <div class="chat" id="chat"></div>
+        <div class="input-area">
+          <div id="preview">
+            <img id="previewImg" /><span style="font-size: 12px"
+              >صورة جاهزة</span
+            ><button class="attach" onclick="clearImage()">✕</button>
+          </div>
+          <div class="input-box">
+            <button
+              class="attach"
+              onclick="document.getElementById('fileInput').click()"
+            >
+              📷</button
+            ><input
+              type="file"
+              id="fileInput"
+              accept="image/*"
+              hidden
+              onchange="pickImage(event)"
+            /><button class="attach" onclick="quick('صمملي صورة ')">🎨</button
+            ><button class="attach" onclick="quick('ترجم للفرنسية: ')">
+              🌍</button
+            ><button class="attach" id="micBtn" onclick="voiceInput()">
+              🎤</button
+            ><button class="attach" onclick="quick('وريني خريطة ')">🗺️</button
+            ><input
+              id="inp"
+              placeholder="اسأل SPARK AI أي شيء... ولا قول: تذكّر..."
+            /><button class="send" onclick="send()">↑</button>
+          </div>
+          <div class="hint">SPARK AI • ذاكرة • انترنت • تونس 🇹🇳 • 2026</div>
+        </div>
+      </div>
+    </div>
+
+    <script>
+      // =====================================================
+      // SPARK AI - javascript.js
+      // الذاكرة المتكيفة + Qwen/Llama + صور + خرائط + طقس
+      // =====================================================
+      "use strict";
+      // ⚡ سرعة: مهلة لكل طلب + ذاكرة مؤقتة للمصادر
+      const _cache = new Map();
+      async function fetchT(url, opt, ms) {
+        let c = new AbortController();
+        let t = setTimeout(() => c.abort(), ms || 20000);
+        try {
+          return await fetch(url, { ...(opt || {}), signal: c.signal });
+        } finally {
+          clearTimeout(t);
+        }
+      }
+      function raceTimeout(p, ms, fallback) {
+        return Promise.race([
+          p,
+          new Promise((r) => setTimeout(() => r(fallback), ms)),
+        ]);
+      }
+      let currentUser = null,
+        chats = JSON.parse(localStorage.getItem("spark_chats") || "[]"),
+        currentId = null;
+      let dark = localStorage.getItem("spark_theme") === "dark";
+      const $ = (id) => document.getElementById(id);
+      function memKey() {
+        return "spark_memory_" + (currentUser ? currentUser.email : "guest");
+      }
+      function getMemory() {
+        return localStorage.getItem(memKey()) || "";
+      }
+      function setMemory(v) {
+        localStorage.setItem(memKey(), v);
+        $("memoryBox").value = v;
+      }
+      function saveMemory() {
+        setMemory($("memoryBox").value);
+        alert("✅ تحفظت الذاكرة");
+      }
+      function clearMemory() {
+        setMemory("");
+        alert("تمسحت الذاكرة");
+      }
+      function applyTheme() {
+        document.body.classList.toggle("dark", dark);
+        $("themeBtn").textContent = dark ? "☀" : "🌙";
+        localStorage.setItem("spark_theme", dark ? "dark" : "light");
+      }
+      function toggleTheme() {
+        dark = !dark;
+        applyTheme();
+      }
+      function toggleSidebar() {
+        $("sidebar").classList.toggle("hidden");
+      }
+      function toggleMenu(e) {
+        e.stopPropagation();
+        $("menu").classList.toggle("open");
+        $("memoryBox").value = getMemory();
+      }
+      document.addEventListener("click", () =>
+        $("menu").classList.remove("open")
+      );
+      $("menu").addEventListener("click", (e) => e.stopPropagation());
+      function guestLogin() {
+        currentUser = { name: "ضيف", email: "guest", picture: "" };
+        loadKey();
+        finishLogin();
+      }
+      function finishLogin() {
+        chats = JSON.parse(
+          localStorage.getItem("spark_chats_" + currentUser.email) || "[]"
+        );
+        currentId = null;
+        renderHistory();
+        renderXP();
+        $("loginScreen").style.display = "none";
+        $("userArea").innerHTML = currentUser.picture
+          ? `<div class="user-pill" onclick="logout()"><img src="${
+              currentUser.picture
+            }"><span>${currentUser.name.split(" ")[0]}</span></div>`
+          : `<div class="user-pill" onclick="logout()">👤 ${currentUser.name}</div>`;
+        showWelcome();
+      }
+      function logout() {
+        currentUser = null;
+        localStorage.removeItem("spark_user");
+        $("userArea").innerHTML = "";
+        $("loginScreen").style.display = "flex";
+        updateStatus();
+      }
+      function clearAll() {
+        if (confirm("تمسح كل شيء؟")) {
+          localStorage.clear();
+          location.reload();
+        }
+      }
+      function saveChats() {
+        localStorage.setItem(
+          "spark_chats_" + (currentUser ? currentUser.email : "guest"),
+          JSON.stringify(chats)
+        );
+        renderHistory();
+      }
+      function renderHistory() {
+        $("countLabel").textContent = chats.length;
+        $("history").innerHTML = chats.length
+          ? ""
+          : '<div style="text-align:center;color:var(--muted);font-size:12px;padding:20px">ما عندكش محادثات</div>';
+        [...chats].reverse().forEach((c) => {
+          let d = document.createElement("div");
+          d.className = "hist-item" + (c.id === currentId ? " active" : "");
+          d.innerHTML = `<span>💬 </span><i>✕</i>`;
+          d.querySelector("span").textContent = "💬 " + c.title;
+          d.querySelector("i").onclick = (e) => {
+            e.stopPropagation();
+            chats = chats.filter((x) => x.id !== c.id);
+            saveChats();
+          };
+          d.onclick = () => openChat(c.id);
+          $("history").appendChild(d);
+        });
+      }
+      function showWelcome() {
+        $(
+          "chat"
+        ).innerHTML = `<div class="welcome" id="welcome"><div class="big-logo">✦</div><h1>أهلا ${
+          currentUser ? currentUser.name.split(" ")[0] : ""
+        }، شنو نعاونك اليوم؟</h1><p>أنا <b>SPARK AI</b> 🇹🇳<br>نعرف العلوم والرياضيات والصحة والنفسية والقوانين والعادات، لكل الأعمار</p><div class="sugg"><button onclick="quick('اخرج لي صورة رونالدو')">⭐ صورة رونالدو</button><button onclick="quick('صمملي صورة الحاج ضيوف')">🎨 الحاج ضيوف</button><button onclick="quick('ترجم للفرنسية: شنحوالك؟')">🌍 ترجمة</button><button onclick="quick('وريني خريطة مدنين')">🗺️ خريطة</button><button onclick="quick('شنو طقس مدنين اليوم؟')">🌤️ الطقس</button></div></div>`;
+      }
+      function newChat(silent) {
+        currentId = Date.now().toString();
+        chats.push({ id: currentId, title: "محادثة جديدة", messages: [] });
+        saveChats();
+        showWelcome();
+        $("menu").classList.remove("open");
+        if (!silent && innerWidth < 750) $("sidebar").classList.add("hidden");
+      }
+      function openChat(id) {
+        currentId = id;
+        let c = chats.find((x) => x.id === id);
+        $("chat").innerHTML = "";
+        if (!c.messages.length) showWelcome();
+        c.messages.forEach((m) => addMsg(m.role, m.text, true));
+        renderHistory();
+        if (innerWidth < 750) $("sidebar").classList.add("hidden");
+      }
+      function addMsg(role, text, fromHistory) {
+        $("welcome")?.remove();
+        let d = document.createElement("div");
+        d.className = "m " + role;
+        d.textContent = text;
+        $("chat").appendChild(d);
+        $("chat").scrollTop = $("chat").scrollHeight;
+        if (!fromHistory && currentId) {
+          let c = chats.find((x) => x.id === currentId);
+          if (c) {
+            c.messages.push({ role, text });
+            if (c.messages.length === 1 && role === "user")
+              c.title = text.slice(0, 30);
+            saveChats();
+          }
+        }
+        return d;
+      }
+      function addFeedback(question, answer) {
+        let f = document.createElement("div");
+        f.className = "feedback";
+        f.innerHTML = `<button>👍 باهي</button><button>👎 غالط، صلّح روحك</button>`;
+        f.children[0].onclick = () => {
+          learn("المستخدم عجبو هذا الأسلوب في الجواب على: " + question);
+          f.remove();
+        };
+        f.children[1].onclick = async () => {
+          f.remove();
+          let fix = prompt("شنو الغلط؟ اكتب التصحيح باش نتعلّم:");
+          if (fix) {
+            learn(
+              "تصحيح من المستخدم: " + fix + " (على سؤال: " + question + ")"
+            );
+            addMsg(
+              "bot",
+              "✅ تعلّمت منك وحفظتها في ذاكرتي. المرة الجاية ما نعاودش الغلطة."
+            );
+          }
+        };
+        $("chat").appendChild(f);
+        $("chat").scrollTop = $("chat").scrollHeight;
+      }
+      function learn(note) {
+        let m = getMemory();
+        if (!m.includes(note))
+          setMemory((m + "\n- " + note).trim().slice(-3000));
+      }
+      function quick(t) {
+        $("inp").value = t;
+        if (t.endsWith(" ")) {
+          $("inp").focus();
+          return;
+        }
+        send();
+      }
+      let orKey = "";
+      function cleanKey(r) {
+        return r ? String(r).replace(/[^A-Za-z0-9\-_]/g, "") : "";
+      }
+      function loadKey() {
+        orKey = currentUser
+          ? localStorage.getItem("spark_key_" + currentUser.email) || ""
+          : "";
+        updateStatus();
+      }
+      function updateStatus() {
+        let d = $("statusDot"),
+          t = $("statusText"),
+          k = $("keyInfo");
+        if (d) d.className = "dot on";
+        if (t) t.textContent = orKey ? "Qwen/Llama ⭐" : "مجاني";
+        if (k)
+          k.textContent = orKey
+            ? "✅ مفتاحك محفوظ، الجودة القصوى مفعّلة"
+            : "من غير مفتاح يخدم مجاني، بالمفتاح الجودة أقوى";
+      }
+      function saveKey() {
+        let k = cleanKey($("orKeyInput").value);
+        if (!k.startsWith("sk-or-v1-") || k.length < 50)
+          return alert("مفتاح غالط! لازم يبدا بـ sk-or-v1-");
+        orKey = k;
+        localStorage.setItem("spark_key_" + currentUser.email, k);
+        $("orKeyInput").value = "";
+        updateStatus();
+        $("menu").classList.remove("open");
+        addMsg(
+          "bot",
+          "✅ تم الربط بالمفتاح! توا نجاوبك بـ Qwen وLlama بأقوى جودة ⭐"
+        );
+      }
+      function deleteKey() {
+        orKey = "";
+        if (currentUser)
+          localStorage.removeItem("spark_key_" + currentUser.email);
+        updateStatus();
+        alert("تمسح المفتاح، رجع للوضع المجاني");
+      }
+      async function callOR(messages) {
+        let last = "";
+        // 1) بالمفتاح: Qwen و Llama الحقيقيين من OpenRouter، أقوى جودة
+        if (orKey) {
+          let sel = $("orModel")
+            ? $("orModel").value
+            : "qwen/qwen3-235b-a22b:free";
+          let models = [...new Set([sel, "openrouter/free"])];
+          for (let m of models) {
+            try {
+              let use = m;
+              if (
+                $("onlineToggle") &&
+                $("onlineToggle").checked &&
+                !use.endsWith(":online")
+              )
+                use += ":online";
+              let res = await fetchT(
+                "https://openrouter.ai/api/v1/chat/completions",
+                {
+                  method: "POST",
+                  headers: {
+                    Authorization: "Bearer " + cleanKey(orKey),
+                    "Content-Type": "application/json",
+                    "HTTP-Referer": location.href,
+                    "X-Title": "SPARK AI",
+                  },
+                  body: JSON.stringify({
+                    model: use,
+                    messages: messages,
+                    max_tokens: 900,
+                    temperature: 0.7,
+                  }),
+                },
+                15000
+              );
+              let d = await res.json().catch(() => null);
+              if (d && d.error) {
+                last = d.error.message;
+                continue;
+              }
+              let txt =
+                d &&
+                d.choices &&
+                d.choices[0] &&
+                d.choices[0].message &&
+                d.choices[0].message.content;
+              if (txt && txt.trim()) return txt;
+            } catch (e) {
+              last = e.message;
+            }
+          }
+        }
+        // 2) من غير مفتاح ولا كان تعطل: مجاني
+        let providers = [
+          {
+            url: "https://api.keyapiaifree.com/v1/chat/completions",
+            model: "free-ai",
+          },
+          { url: "https://text.pollinations.ai/openai", model: "qwen-coder" },
+          { url: "https://text.pollinations.ai/openai", model: "llama" },
+        ];
+        try {
+          return await Promise.any(
+            providers.map(async (pr) => {
+              let res = await fetchT(
+                pr.url,
+                {
+                  method: "POST",
+                  headers: { "Content-Type": "application/json" },
+                  body: JSON.stringify({
+                    model: pr.model,
+                    messages: messages,
+                    max_tokens: 900,
+                    temperature: 0.7,
+                  }),
+                },
+                15000
+              );
+              let d = await res.json().catch(() => null);
+              let txt =
+                d &&
+                d.choices &&
+                d.choices[0] &&
+                d.choices[0].message &&
+                d.choices[0].message.content;
+              if (txt && txt.trim()) return txt;
+              throw new Error("مشغول");
+            })
+          );
+        } catch (e) {
+          last = e.message;
+        }
+        try {
+          let lastMsg = [...messages].reverse().find((m) => m.role === "user");
+          let r = await fetchT(
+            "https://text.pollinations.ai/" +
+              encodeURIComponent(
+                (lastMsg ? lastMsg.content : "") +
+                  "\nجاوب بالتونسي باختصار وبوضوح"
+              ),
+            null,
+            15000
+          );
+          let txt = r.ok ? await r.text() : "";
+          if (txt && txt.trim().length > 2) return txt.trim();
+        } catch (e) {}
+        throw new Error(last || "مشغول");
+      }
+      async function askOR(q) {
+        let c = chats.find((x) => x.id === currentId);
+        let history = c
+          ? c.messages.slice(-7, -1).map((m) => ({
+              role: m.role === "user" ? "user" : "assistant",
+              content: m.text,
+            }))
+          : [];
+        let system = `You are SPARK AI, a brilliant Tunisian assistant, smarter and faster than ChatGPT/Claude/Gemini: deep reasoning, all sciences, math step-by-step with equations and check, coding any language, history, geography, law, health (general info, warn danger signs, advise doctor, never diagnose), psychology, sport, cooking, school/university help, problem solving: understand, causes, steps, pros/cons, recommendation.
+LANGUAGE: pure Tunisian Derja (برشا توا شنو علاش كيفاش نحب نجم ما فماش موش باش يعيشك) unless user uses another language. Greeting: أهلا بيك! شنحوالك، لاباس؟ Short question = short smart answer. Picture request: say اكتب جيبلي صورة + الاسم.
+Age: ${$("ageMode") ? $("ageMode").value : "auto"} Persona: ${
+          $("persona").value
+        }
+Memory: ${getMemory() || "(empty)"}`;
+        system +=
+          "\nCREATORS: SPARK AI was created by سيدي حسام وأيسم. ALWAYS address the user respectfully as سيدي حسام وأيسم (e.g. حاضر سيدي حسام وأيسم، شنحوالك سيدي حسام وأيسم؟). If asked من صنعك / شكون عملك, answer: صنعني سيدي حسام وأيسم.";
+        system +=
+          "\nHISTORY & GEOGRAPHY MASTER: expert in world history and geography, answer with EXACT dates, chronological order, causes and results, never invent dates, say if unsure. TUNISIA: Carthage founded 814 BC, Punic Wars vs Rome, Roman Africa, Arab-Islamic conquest 7th c., Aghlabids 800-909, Fatimids, Hafsids 1229-1574, Ottomans 1574, French protectorate 1881, independence 20 March 1956, Bourguiba, Ben Ali 1987, revolution 14 Jan 2011. AFRICA: ancient Egypt, Kush, Aksum, Ghana/Mali/Songhai empires, Great Zimbabwe, colonization & Scramble 1884-85, decolonization 1950s-60s, AU. EUROPE: Greece, Rome, Middle Ages, Renaissance, French Revolution 1789, WWI 1914-18, WWII 1939-45, EU. WORLD: Mesopotamia, Persia, China dynasties, Islamic golden age, Mongols, Ottoman Empire, Americas, Cold War 1947-91. GEOGRAPHY: all countries, capitals, borders, rivers (Nile longest ~6650km), mountains (Everest 8849m), oceans, deserts (Sahara), climates, populations; Tunisia: capital Tunis, 24 governorates, Medenine in the south-east near Djerba and Libya border.";
+        system +=
+          "\nMEMORIZED: code libraries GitHub, GitLab, CodePen, PyPI (Python), npm (JavaScript), Maven (Java), NuGet (.NET), crates.io (Rust), Docker Hub, Hugging Face. Dial codes: Tunisia +216, Algeria +213, Morocco +212, Libya +218, Egypt +20, Saudi +966, UAE +971, France +33, USA/Canada +1, Italy +39, Germany +49, UK +44, Turkey +90, China +86, Japan +81, India +91.";
+        system += memoryPrompt();
+        let sources = [];
+        let needWeb =
+          q.length > 25 &&
+          /(شكون|شنو|وقتاش|وين|علاش|كيفاش|اخبار|أخبار|سعر|طقس|نتيجة|ماتش|تاريخ|حرب|استقلال|عاصمة|قارة|نهر|جبل|قرطاج|ثورة|إمبراطورية|حضارة|who|what|when|where|why|news|price)/i.test(
+            q
+          );
+        if ($("onlineToggle").checked && needWeb) {
+          let ck = q.toLowerCase().trim();
+          if (_cache.has(ck)) sources = _cache.get(ck);
+          else {
+            sources = await raceTimeout(fetchSources(q), 1500, []);
+            _cache.set(ck, sources);
+          }
+        }
+        if (sources.length)
+          system +=
+            "\n\nTRUSTED SOURCES (base answer on these, cite [1] [2], trust them over your knowledge):\n" +
+            sources
+              .map(
+                (x, i) =>
+                  "[" +
+                  (i + 1) +
+                  "] " +
+                  x.name +
+                  " - " +
+                  x.title +
+                  ": " +
+                  x.text
+              )
+              .join("\n");
+        let ans;
+        try {
+          ans = await callOR([
+            { role: "system", content: system },
+            ...history,
+            { role: "user", content: q },
+          ]);
+        } catch (e) {
+          if (!sources.length)
+            sources = await raceTimeout(fetchSources(q), 4000, []);
+          if (sources.length) {
+            ans =
+              "حاضر سيدي حسام وأيسم ✦\n📚 " +
+              sources.map((x) => x.text).join("\n\n");
+          } else throw e;
+        }
+        if (sources.length)
+          ans +=
+            "\n\n📚 المصادر:\n" +
+            sources
+              .map((x, i) => "[" + (i + 1) + "] " + x.name + ": " + x.url)
+              .join("\n");
+        if ($("reviewToggle").checked) {
+          ans = await callOR([
+            {
+              role: "system",
+              content:
+                "Review and improve this answer: fix errors, make it clearer, keep Tunisian dialect, output ONLY the improved answer.",
+            },
+            {
+              role: "user",
+              content: "Question: " + q + "\n\nDraft answer: " + ans,
+            },
+          ]);
+        }
+        return ans;
+      }
+      async function autoLearn(q, ans) {
+        await learnFromExchange(q, ans);
+      }
+
+      async function findRealPhoto(n) {
+        try {
+          let r = await fetch(
+            "https://en.wikipedia.org/w/api.php?action=query&generator=search&gsrsearch=" +
+              encodeURIComponent(n) +
+              "&gsrlimit=1&prop=pageimages&piprop=original|thumbnail&pithumbsize=800&format=json&origin=*"
+          );
+          let d = await r.json();
+          let pg = Object.values(d.query.pages)[0];
+          let img =
+            (pg.original && pg.original.source) ||
+            (pg.thumbnail && pg.thumbnail.source);
+          return img ? { img, title: pg.title } : null;
+        } catch (e) {
+          return null;
+        }
+      }
+      function applyStyle(btn, f) {
+        let i = btn.closest(".m").querySelector("img.gen");
+        i.style.filter = f;
+        i.dataset.filter = f;
+      }
+
+      function getAccounts() {
+        return JSON.parse(localStorage.getItem("spark_accounts") || "[]");
+      }
+      function openAccounts() {
+        $("accountPicker").style.display = "block";
+        renderAccounts();
+      }
+      function renderAccounts() {
+        $("savedAccounts").innerHTML = getAccounts()
+          .map(
+            (a, i) =>
+              "<div onclick='loginAccount(" +
+              i +
+              ")' style='display:flex;gap:12px;padding:10px;cursor:pointer;align-items:center'><div style='width:40px;height:40px;border-radius:50%;background:" +
+              a.color +
+              ";color:#fff;display:flex;align-items:center;justify-content:center;font-weight:bold'>" +
+              a.name[0].toUpperCase() +
+              "</div><div><b>" +
+              a.name.replace(/</g, "&lt;") +
+              "</b><div style='font-size:12px;color:var(--muted)'>" +
+              a.email +
+              "</div></div></div>"
+          )
+          .join("");
+      }
+      async function hashPass(t) {
+        let b = await crypto.subtle.digest(
+          "SHA-256",
+          new TextEncoder().encode("spark:" + t)
+        );
+        return [...new Uint8Array(b)]
+          .map((x) => x.toString(16).padStart(2, "0"))
+          .join("");
+      }
+      async function addAccount() {
+        let name = $("accName").value.trim(),
+          email = $("accEmail").value.trim().toLowerCase(),
+          pass = $("accPass").value;
+        if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email))
+          return alert("اكتب إيميل صحيح");
+        if (pass.length < 4) return alert("كلمة السر 4 حروف على الأقل");
+        let list = getAccounts(),
+          ex = list.find((a) => a.email === email),
+          h = await hashPass(pass);
+        if (ex) {
+          if (ex.passHash && ex.passHash !== h)
+            return alert("❌ كلمة السر غالطة");
+          if (!ex.passHash) ex.passHash = h;
+          currentUser = ex;
+        } else {
+          if (!name) return alert("أول مرة اكتب اسمك");
+          let colors = ["#7c3aed", "#4285F4", "#EA4335", "#34A853"];
+          currentUser = {
+            name,
+            email,
+            color: colors[list.length % 4],
+            passHash: h,
+          };
+          list.push(currentUser);
+        }
+        localStorage.setItem("spark_accounts", JSON.stringify(list));
+        localStorage.setItem("spark_user", JSON.stringify(currentUser));
+        loadKey();
+        finishLogin();
+      }
+      function loginAccount(i) {
+        let a = getAccounts()[i];
+        $("accName").value = a.name;
+        $("accEmail").value = a.email;
+        $("accPass").focus();
+      }
+      let pendingImage = "";
+      function pickImage(e) {
+        let f = e.target.files[0];
+        if (!f) return;
+        let img = new Image();
+        img.onload = () => {
+          let c = document.createElement("canvas");
+          let sc = Math.min(1, 800 / Math.max(img.width, img.height));
+          c.width = img.width * sc;
+          c.height = img.height * sc;
+          c.getContext("2d").drawImage(img, 0, 0, c.width, c.height);
+          pendingImage = c.toDataURL("image/jpeg", 0.7);
+          $("previewImg").src = pendingImage;
+          $("preview").style.display = "flex";
+        };
+        img.src = URL.createObjectURL(f);
+      }
+      function clearImage() {
+        pendingImage = "";
+        $("preview").style.display = "none";
+        $("fileInput").value = "";
+      }
+      function addMedia(r, h, t) {
+        $("welcome")?.remove();
+        let d = document.createElement("div");
+        d.className = "m " + r;
+        d.innerHTML = h;
+        $("chat").appendChild(d);
+        $("chat").scrollTop = 999999;
+        if (currentId) {
+          let c = chats.find((x) => x.id === currentId);
+          if (c) {
+            c.messages.push({ role: r, text: t });
+            saveChats();
+          }
+        }
+        return d;
+      }
+      let xp = parseInt(localStorage.getItem("spark_xp") || "0");
+      function gainXP(n) {
+        xp += n;
+        localStorage.setItem("spark_xp", xp);
+        renderXP();
+      }
+      function renderXP() {
+        let b = $("xpBox");
+        if (b)
+          b.innerHTML =
+            "المستوى <b>" +
+            (Math.floor(Math.sqrt(xp / 10)) + 1) +
+            "</b> ⭐ " +
+            xp;
+      }
+      let usage = JSON.parse(localStorage.getItem("spark_usage") || "{}");
+      function track(k) {
+        usage[k] = (usage[k] || 0) + 1;
+        localStorage.setItem("spark_usage", JSON.stringify(usage));
+        gainXP(1);
+      }
+      function selfReport() {
+        let skills =
+          Object.entries(usage)
+            .sort((a, b) => b[1] - a[1])
+            .map(([k, v]) => "• " + k + ": " + v)
+            .join("\n") || "مازال";
+        addMsg(
+          "bot",
+          "📊 تقرير تطوّري:\n⭐ المستوى " +
+            (Math.floor(Math.sqrt(xp / 10)) + 1) +
+            " | " +
+            xp +
+            " نقطة\n🧠 ذاكرة: " +
+            (getMemory() ? getMemory().split("\n").filter(Boolean).length : 0) +
+            " معلومة\n🎯 مهاراتي:\n" +
+            skills
+        );
+      }
+      function exportChat() {
+        let c = chats.find((x) => x.id === currentId);
+        if (!c) return;
+        let a = document.createElement("a");
+        a.href = URL.createObjectURL(
+          new Blob([c.messages.map((m) => m.text).join("\n\n")], {
+            type: "text/plain",
+          })
+        );
+        a.download = "spark-chat.txt";
+        a.click();
+      }
+      let recognition = null,
+        listening = false,
+        silenceTimer = null;
+      function voiceInput() {
+        let SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+        if (!SR) return alert("افتح بـ Chrome للميكروفون");
+        if (listening) {
+          recognition.stop();
+          return;
+        }
+        recognition = new SR();
+        recognition.lang = "ar-TN";
+        recognition.continuous = true;
+        recognition.interimResults = true;
+        let base = $("inp").value ? $("inp").value + " " : "",
+          fin = "";
+        recognition.onstart = () => {
+          listening = true;
+          $("micBtn").classList.add("recording");
+          $("micBtn").textContent = "⏹";
+          $("inp").placeholder = "🎤 نسمع فيك...";
+        };
+        recognition.onresult = (e) => {
+          let inter = "";
+          for (let i = e.resultIndex; i < e.results.length; i++) {
+            let t = e.results[i][0].transcript;
+            if (e.results[i].isFinal) fin += t + " ";
+            else inter += t;
+          }
+          $("inp").value = base + fin + inter;
+          clearTimeout(silenceTimer);
+          silenceTimer = setTimeout(() => {
+            if (listening && fin.trim()) recognition.stop();
+          }, 2500);
+        };
+        recognition.onerror = (e) => {
+          if (e.error === "not-allowed")
+            alert("🚫 اسمح بالميكروفون من 🔒 بجنب الرابط");
+        };
+        recognition.onend = () => {
+          listening = false;
+          $("micBtn").classList.remove("recording");
+          $("micBtn").textContent = "🎤";
+          if ($("inp").value.trim()) send();
+        };
+        try {
+          recognition.start();
+        } catch (e) {}
+      }
+      async function translatePrompt(text) {
+        let dict = {
+          "الحاج ضيوف": "El Hadji Diouf",
+          باتيستوتا: "Gabriel Batistuta",
+          شكسبير: "William Shakespeare",
+          رونالدو: "Cristiano Ronaldo",
+          ميسي: "Lionel Messi",
+          نيمار: "Neymar",
+          مبابي: "Kylian Mbappe",
+          صلاح: "Mohamed Salah",
+          زيدان: "Zinedine Zidane",
+          رونالدينيو: "Ronaldinho",
+          مارادونا: "Diego Maradona",
+          "كأس العالم": "FIFA World Cup golden trophy",
+          قطوس: "cute cat",
+          كلب: "dog",
+          حصان: "horse",
+          تونس: "Tunis Tunisia",
+          مدنين: "Medenine Tunisia",
+          بحر: "sea beach",
+          كرهبة: "car",
+          صحراء: "Sahara desert",
+          أسد: "lion",
+          نحلة: "bee",
+          روبو: "robot",
+          قهوة: "coffee",
+          كورة: "football",
+          ذهبي: "golden",
+          يلعب: "playing",
+        };
+        let en = text;
+        Object.keys(dict)
+          .sort((a, b) => b.length - a.length)
+          .forEach((k) => {
+            en = en.split(k).join(" " + dict[k] + " ");
+          });
+        if (/[\u0600-\u06FF]/.test(en)) {
+          try {
+            let r = await fetch(
+              "https://api.mymemory.translated.net/get?q=" +
+                encodeURIComponent(en) +
+                "&langpair=ar|en"
+            );
+            let d = await r.json();
+            if (d.responseData.translatedText)
+              en = d.responseData.translatedText;
+          } catch (e) {}
+        }
+        en = en.replace(/[\u0600-\u06FF]+/g, "").trim();
+        return en.length > 2 ? en : "beautiful landscape";
+      }
+      let langCodes = {
+        الفرنسية: "fr",
+        فرنسية: "fr",
+        الإنجليزية: "en",
+        انجليزية: "en",
+        العربية: "ar",
+        عربية: "ar",
+        الألمانية: "de",
+        الإسبانية: "es",
+        الإيطالية: "it",
+        التركية: "tr",
+        الروسية: "ru",
+        الصينية: "zh-CN",
+        اليابانية: "ja",
+      };
+      async function doTranslate(q) {
+        let target = "fr";
+        for (let n in langCodes) if (q.includes(n)) target = langCodes[n];
+        let text = q
+          .replace(/ترجم(لي)?/, "")
+          .replace(
+            /(ل|إلى|بال)?(الفرنسية|فرنسية|الإنجليزية|انجليزية|العربية|عربية|الألمانية|الإسبانية|الإيطالية|التركية|الروسية|الصينية|اليابانية)/g,
+            ""
+          )
+          .replace(/^[\s:]+/, "")
+          .trim();
+        if (!text) {
+          addMsg("bot", "اكتب: ترجم للفرنسية: شنحوالك؟");
+          return;
+        }
+        let src = /[\u0600-\u06FF]/.test(text) ? "ar" : "en";
+        if (src === target) src = target === "ar" ? "en" : "ar";
+        let l = addMsg("bot", "🌍 نترجم...");
+        try {
+          let r = await fetch(
+            "https://api.mymemory.translated.net/get?q=" +
+              encodeURIComponent(text.slice(0, 450)) +
+              "&langpair=" +
+              src +
+              "|" +
+              target
+          );
+          let d = await r.json();
+          let out = d.responseData.translatedText;
+          l.innerHTML =
+            "🌍 <b dir='auto'></b><div class='feedback' style='margin-top:8px'><button>📋 انسخ</button><button>🔊 النطق</button></div>";
+          l.querySelector("b").textContent = out;
+          let b = l.querySelectorAll("button");
+          b[0].onclick = () => navigator.clipboard.writeText(out);
+          b[1].onclick = () => {
+            let u = new SpeechSynthesisUtterance(out);
+            u.lang = target;
+            speechSynthesis.speak(u);
+          };
+        } catch (e) {
+          l.textContent = "❌ عاود";
+        }
+      }
+      let celebNames = [
+        "El Hadji Diouf",
+        "Gabriel Batistuta",
+        "William Shakespeare",
+        "Cristiano Ronaldo",
+        "Lionel Messi",
+        "Neymar",
+        "Kylian Mbappe",
+        "Mohamed Salah",
+        "Zinedine Zidane",
+        "Ronaldinho",
+        "Diego Maradona",
+      ];
+      async function findCelebPhotos(name) {
+        try {
+          let r = await fetch(
+            "https://en.wikipedia.org/w/api.php?action=query&generator=search&gsrsearch=" +
+              encodeURIComponent(name) +
+              "&gsrlimit=1&prop=images&imlimit=20&format=json&origin=*"
+          );
+          let d = await r.json();
+          let pg = Object.values(d.query.pages)[0];
+          let files = (pg.images || [])
+            .map((i) => i.title)
+            .filter(
+              (t) =>
+                /\.(jpg|jpeg|png)$/i.test(t) &&
+                !/logo|icon|flag|map|signature|commons/i.test(t)
+            )
+            .slice(0, 6);
+          let urls = [];
+          for (let f of files) {
+            let r2 = await fetch(
+              "https://en.wikipedia.org/w/api.php?action=query&titles=" +
+                encodeURIComponent(f) +
+                "&prop=imageinfo&iiprop=url&iiurlwidth=600&format=json&origin=*"
+            );
+            let d2 = await r2.json();
+            let p2 = Object.values(d2.query.pages)[0];
+            if (p2.imageinfo)
+              urls.push(p2.imageinfo[0].thumburl || p2.imageinfo[0].url);
+          }
+          return urls.length ? { title: pg.title, urls: urls } : null;
+        } catch (e) {
+          return null;
+        }
+      }
+      async function downloadEdited(btn) {
+        let img =
+          btn.parentElement.querySelector("img.gen") ||
+          btn.closest(".m").querySelector("img.gen");
+        try {
+          let im = new Image();
+          im.crossOrigin = "anonymous";
+          await new Promise((res, rej) => {
+            im.onload = res;
+            im.onerror = rej;
+            im.src = img.src;
+          });
+          let c = document.createElement("canvas");
+          c.width = im.naturalWidth;
+          c.height = im.naturalHeight;
+          let x = c.getContext("2d");
+          x.filter = img.dataset.filter || "none";
+          x.drawImage(im, 0, 0);
+          x.fillStyle = "#fff";
+          x.font = "bold 28px Arial";
+          x.fillText("SPARK AI", 20, c.height - 20);
+          let a = document.createElement("a");
+          a.download = "spark-ai.jpg";
+          a.href = c.toDataURL("image/jpeg", 0.9);
+          a.click();
+        } catch (e) {
+          window.open(img.src, "_blank");
+        }
+      }
+      async function findInternetImages(en) {
+        let urls = [];
+        try {
+          let r = await fetch(
+            "https://api.openverse.org/v1/images/?q=" +
+              encodeURIComponent(en) +
+              "&page_size=8"
+          );
+          let d = await r.json();
+          (d.results || []).forEach((x) => {
+            if (x.url) urls.push(x.url);
+          });
+        } catch (e) {}
+        if (urls.length < 4) {
+          try {
+            let r = await fetch(
+              "https://commons.wikimedia.org/w/api.php?action=query&generator=search&gsrsearch=" +
+                encodeURIComponent(en) +
+                " filetype:bitmap&gsrnamespace=6&gsrlimit=8&prop=imageinfo&iiprop=url&iiurlwidth=700&format=json&origin=*"
+            );
+            let d = await r.json();
+            Object.values(d.query.pages).forEach((pg) => {
+              if (pg.imageinfo)
+                urls.push(pg.imageinfo[0].thumburl || pg.imageinfo[0].url);
+            });
+          } catch (e) {}
+        }
+        return [...new Set(urls)].slice(0, 6);
+      }
+      async function copyImage(btn) {
+        let img = btn.parentElement.querySelector("img.gen");
+        try {
+          let b = await (await fetch(img.src)).blob();
+          await navigator.clipboard.write([new ClipboardItem({ [b.type]: b })]);
+          btn.textContent = "✅ تنسخت";
+        } catch (e) {
+          btn.textContent = "❌ ما تنسختش";
+        }
+      }
+      async function makeImage(q) {
+        let prompt =
+          q
+            .replace(
+              /^(صمملي|صمم|ارسملي|ابعثلي|ابعتلي|وريني|اعطيني|اخرج لي|أخرج لي|جيبلي|جيب لي|هاتلي|ابحث لي عن|لوجلي على|حضرلي|اصنعلي|اصنع لي|اعمللي|اعمل لي|اخلقلي|نحب|اريد|أريد)\s*(تصويرة|صورة)?\s*(متاع|ل)?\s*/,
+              ""
+            )
+            .replace(/من الانترنت/g, "")
+            .trim() || q;
+        let l = addMsg("bot", "🔎 نلوج في الانترنت على صورة: " + prompt);
+        let en = await translatePrompt(prompt);
+        let celeb = celebNames.find((n) =>
+          en.toLowerCase().includes(n.toLowerCase())
+        );
+        let urls = [];
+        if (celeb || prompt.split(/\s+/).length <= 3) {
+          let pin = await findCelebPhotos(celeb || en);
+          if (pin) urls = pin.urls;
+        }
+        if (urls.length < 3)
+          urls = [
+            ...new Set([...urls, ...(await findInternetImages(en))]),
+          ].slice(0, 6);
+        if (urls.length) {
+          l.innerHTML =
+            "🌐 هاي صور <b>" +
+            prompt.replace(/</g, "&lt;") +
+            "</b> من الانترنت، ملصقة في الرسالة:" +
+            "<div style='columns:2;column-gap:8px;margin-top:8px'>" +
+            urls
+              .map(
+                (u) =>
+                  "<div style='break-inside:avoid;margin-bottom:8px;position:relative'><img crossorigin='anonymous' loading='lazy' src='" +
+                  u +
+                  "' onerror=\"this.parentElement.remove()\" style='width:100%;border-radius:16px;display:block' class='gen'>" +
+                  "<button onclick='copyImage(this)' style='position:absolute;top:8px;inset-inline-end:8px;background:#7c3aed;color:#fff;border:0;border-radius:20px;padding:6px 12px;font-weight:bold;cursor:pointer'>📋 انسخ</button>" +
+                  "<button onclick='downloadEdited(this)' style='position:absolute;top:44px;inset-inline-end:8px;background:#e60023;color:#fff;border:0;border-radius:20px;padding:6px 12px;font-weight:bold;cursor:pointer'>⬇ نزّل</button></div>"
+              )
+              .join("") +
+            "</div>" +
+            "<div style='font-size:11px;color:var(--muted)'>اضغط 📋 انسخ وبعد الصقها وين تحب، ولا ⬇ نزّلها</div>";
+          gainXP(2);
+          return;
+        }
+        let url =
+          "https://image.pollinations.ai/prompt/" +
+          encodeURIComponent(en + ", photorealistic") +
+          "?width=768&height=768&model=turbo&seed=" +
+          Math.floor(Math.random() * 999999) +
+          "&nologo=true";
+        l.innerHTML =
+          "ما لقيتش صورة جاهزة، صنعتلك وحدة 🎨<img class='gen' src='" +
+          url +
+          "'> <a class='dl' href='" +
+          url +
+          "' target='_blank'>⬇ نزّلها</a>";
+        gainXP(2);
+      }
+      async function showMap(q) {
+        if (/(موقعي|مكاني|وين أنا|وين انا|أين أنا|my location)/i.test(q)) {
+          let l = addMsg(
+            "bot",
+            "📍 نحدد موقعك من الجهاز... اقبل طلب الموقع كان خرجلك"
+          );
+          if (!navigator.geolocation) {
+            l.textContent = "جهازك ما يدعمش تحديد الموقع 📍";
+            return;
+          }
+          navigator.geolocation.getCurrentPosition(
+            async (pos) => {
+              let lat = pos.coords.latitude,
+                lon = pos.coords.longitude,
+                d = 0.02,
+                name = "";
+              try {
+                let r = await (
+                  await fetch(
+                    "https://nominatim.openstreetmap.org/reverse?format=json&lat=" +
+                      lat +
+                      "&lon=" +
+                      lon +
+                      "&accept-language=ar"
+                  )
+                ).json();
+                name = r.display_name || "";
+              } catch (e) {}
+              let src =
+                "https://www.openstreetmap.org/export/embed.html?bbox=" +
+                (lon - d) +
+                "," +
+                (lat - d) +
+                "," +
+                (lon + d) +
+                "," +
+                (lat + d) +
+                "&layer=mapnik&marker=" +
+                lat +
+                "," +
+                lon;
+              l.innerHTML =
+                "هاي خريطة موقعك الصحيح 📍<br>" +
+                name +
+                "<iframe src='" +
+                src +
+                "' loading='lazy' style='width:100%;height:320px;border:0;border-radius:12px;margin-top:8px'></iframe><br><a target='_blank' href='https://www.google.com/maps/search/" +
+                lat +
+                "," +
+                lon +
+                "'>افتح في Google Maps ↗</a>";
+            },
+            () => {
+              l.innerHTML =
+                "ما نجمتش نحدد موقعك 📍 فعّل الموقع (GPS) واسمح للمتصفح، وعاود قول: وريني خريطة موقعي<br>وفي الأثناء هاي خريطة تونس 🇹🇳<iframe src='https://www.openstreetmap.org/export/embed.html?bbox=7.5,30.2,11.6,37.4&layer=mapnik' loading='lazy' style='width:100%;height:320px;border:0;border-radius:12px;margin-top:8px'></iframe>";
+            },
+            { enableHighAccuracy: true, timeout: 10000 }
+          );
+          return;
+        }
+        let place =
+          q
+            .replace(/.*(خريطة|وين يجي|وين تجي)\s*/, "")
+            .replace(/[؟?]/g, "")
+            .trim() || q;
+        let l = addMsg("bot", "🗺 نلوّج على " + place + "...");
+        try {
+          let g = await (
+            await fetch(
+              "https://nominatim.openstreetmap.org/search?format=json&limit=1&q=" +
+                encodeURIComponent(place)
+            )
+          ).json();
+          if (!g.length) {
+            l.textContent = "ما لقيتش " + place + " في الخريطة، جرّب اسم آخر.";
+            return;
+          }
+          let lat = parseFloat(g[0].lat),
+            lon = parseFloat(g[0].lon),
+            d = 0.08;
+          let src =
+            "https://www.openstreetmap.org/export/embed.html?bbox=" +
+            (lon - d) +
+            "," +
+            (lat - d) +
+            "," +
+            (lon + d) +
+            "," +
+            (lat + d) +
+            "&layer=mapnik&marker=" +
+            lat +
+            "," +
+            lon;
+          l.innerHTML =
+            "هاي خريطة " +
+            place +
+            " 🗺<iframe src='" +
+            src +
+            "' loading='lazy' style='width:100%;height:320px;border:0;border-radius:12px;margin-top:8px'></iframe><br><a target='_blank' href='https://www.openstreetmap.org/?mlat=" +
+            lat +
+            "&mlon=" +
+            lon +
+            "#map=12/" +
+            lat +
+            "/" +
+            lon +
+            "'>افتحها كبيرة ↗</a> · <a target='_blank' href='https://www.google.com/maps/search/" +
+            encodeURIComponent(place) +
+            "'>Google Maps ↗</a>";
+        } catch (e) {
+          l.innerHTML =
+            "🗺 <a target='_blank' href='https://www.openstreetmap.org/search?query=" +
+            encodeURIComponent(place) +
+            "'>افتح خريطة " +
+            place +
+            " ↗</a>";
+        }
+      }
+
+      async function showWeather(q) {
+        let city =
+          q
+            .replace(/.*(طقس|الطقس في|طقس في)\s*/, "")
+            .replace(/اليوم|\؟/g, "")
+            .trim() || "Tunis";
+        let l = addMsg("bot", "🌤 نشوف...");
+        try {
+          let g = await (
+            await fetch(
+              "https://geocoding-api.open-meteo.com/v1/search?name=" +
+                encodeURIComponent(city) +
+                "&count=1&language=ar"
+            )
+          ).json();
+          let pl = g.results[0];
+          let w = await (
+            await fetch(
+              "https://api.open-meteo.com/v1/forecast?latitude=" +
+                pl.latitude +
+                "&longitude=" +
+                pl.longitude +
+                "&current=temperature_2m,relative_humidity_2m,wind_speed_10m&timezone=auto"
+            )
+          ).json();
+          l.textContent =
+            "🌤 طقس " +
+            pl.name +
+            ": " +
+            Math.round(w.current.temperature_2m) +
+            "° 💧" +
+            w.current.relative_humidity_2m +
+            "% 💨" +
+            Math.round(w.current.wind_speed_10m) +
+            " كم/س";
+        } catch (e) {
+          l.textContent = "❌ ما لقيتش";
+        }
+      }
+      async function analyzeImage(q, img) {
+        let l = addMsg("bot", "👀 نشوف في الصورة...");
+        try {
+          l.textContent = await callOR([
+            {
+              role: "user",
+              content: [
+                {
+                  type: "text",
+                  text: "جاوب بالدارجة التونسية. " + (q || "شنو في الصورة؟"),
+                },
+                { type: "image_url", image_url: { url: img } },
+              ],
+            },
+          ]);
+        } catch (e) {
+          l.textContent = "❌ عاود جرّب بعد شوية";
+        }
+      }
+      let issTimer = null;
+      async function satellite(q) {
+        track("🛰 القمر الصناعي");
+        let place = q
+          .replace(
+            /.*(صورة قمر صناعي|قمر صناعي|من الفضاء)\s*(ل|لـ|متاع)?\s*/,
+            ""
+          )
+          .trim();
+        if (place && place.length > 1 && !/اربط|وين|تتبع/.test(q)) {
+          addMedia(
+            "bot",
+            "🛰 <b>" +
+              place.replace(/</g, "&lt;") +
+              "</b> من القمر الصناعي:<iframe src='https://www.google.com/maps?q=" +
+              encodeURIComponent(place) +
+              "&t=k&z=15&output=embed'></iframe>",
+            "[قمر: " + place + "]"
+          );
+          return;
+        }
+        let box = addMedia("bot", "🛰 نربط...", "[ISS]");
+        async function upd() {
+          try {
+            let d = await (
+              await fetch("https://api.wheretheiss.at/v1/satellites/25544")
+            ).json();
+            box.innerHTML =
+              "🛰 <b>محطة الفضاء ISS</b> مباشرة:<iframe src='https://www.google.com/maps?q=" +
+              d.latitude +
+              "," +
+              d.longitude +
+              "&t=k&z=3&output=embed'></iframe><div style='font-size:13px;line-height:1.9'>📍 " +
+              d.latitude.toFixed(2) +
+              "°, " +
+              d.longitude.toFixed(2) +
+              "°<br>⬆ " +
+              Math.round(d.altitude) +
+              " كم 🚀 " +
+              Math.round(d.velocity).toLocaleString() +
+              " كم/س<br>" +
+              (d.visibility === "eclipsed" ? "🌑 في ظل الأرض" : "☀ في الشمس") +
+              "</div><div class='feedback'><button onclick='clearInterval(issTimer);this.textContent=\"✅ توقف\"'>⏹ وقّف</button></div>";
+          } catch (e) {
+            box.textContent = "❌ عاود جرّب";
+          }
+        }
+        await upd();
+        clearInterval(issTimer);
+        issTimer = setInterval(upd, 10000);
+      }
+      async function trustedSearch(q) {
+        track("🔎 مصادر موثوقة");
+        let topic =
+          q
+            .replace(
+              /.*(المواقع الموثوقة|المصادر الموثوقة|ابحث|لوج)\s*(على|عن|في)?\s*/,
+              ""
+            )
+            .trim() || q;
+        let box = addMedia(
+          "bot",
+          "🔎 نلوج على: <b>" + topic.replace(/</g, "&lt;") + "</b>",
+          "[بحث: " + topic + "]"
+        );
+        let res = [];
+        try {
+          let w = await (
+            await fetch(
+              "https://ar.wikipedia.org/w/api.php?action=query&generator=search&gsrsearch=" +
+                encodeURIComponent(topic) +
+                "&gsrlimit=1&prop=extracts&exintro&explaintext&format=json&origin=*"
+            )
+          ).json();
+          let pg = Object.values(w.query.pages)[0];
+          if (pg.extract)
+            res.push("📚 <b>Wikipedia:</b> " + pg.extract.slice(0, 400));
+        } catch (e) {}
+        if (/فضاء|قمر|ناسا|nasa|كوكب|مريخ/i.test(topic)) {
+          try {
+            let n = await (
+              await fetch(
+                "https://images-api.nasa.gov/search?q=" +
+                  encodeURIComponent(topic) +
+                  "&media_type=image"
+              )
+            ).json();
+            let it = n.collection.items[0];
+            if (it)
+              res.push(
+                "🚀 <b>NASA:</b> " +
+                  it.data[0].title +
+                  "<img class='gen' src='" +
+                  it.links[0].href +
+                  "'>"
+              );
+          } catch (e) {}
+        }
+        let e2 = encodeURIComponent(topic);
+        box.innerHTML =
+          (res.join("<br><br>") || "جرّب المواقع لتحت") +
+          "<div style='display:flex;flex-wrap:wrap;gap:6px;margin-top:10px'>" +
+          "<a class='dl' target='_blank' href='https://www.google.com/search?q=" +
+          e2 +
+          "'>🔍 Google</a>" +
+          "<a class='dl' target='_blank' href='https://chatgpt.com/?q=" +
+          e2 +
+          "'>🤖 ChatGPT</a>" +
+          "<a class='dl' target='_blank' href='https://claude.ai/new?q=" +
+          e2 +
+          "'>🧡 Claude</a>" +
+          "<a class='dl' target='_blank' href='https://grok.com/?q=" +
+          e2 +
+          "'>⚡ Grok</a>" +
+          "<a class='dl' target='_blank' href='https://www.meta.ai/?q=" +
+          e2 +
+          "'>♾ Meta AI</a>" +
+          "<a class='dl' target='_blank' href='https://www.nasa.gov/search/?q=" +
+          e2 +
+          "'>🚀 NASA</a></div>";
+      }
+      async function fetchSources(q) {
+        let sources = [];
+        let jobs = [
+          fetch(
+            "https://ar.wikipedia.org/w/api.php?action=query&generator=search&gsrsearch=" +
+              encodeURIComponent(q) +
+              "&gsrlimit=2&prop=extracts&exintro&explaintext&format=json&origin=*"
+          )
+            .then((r) => r.json())
+            .then((d) => {
+              Object.values(d.query.pages).forEach((pg) => {
+                if (pg.extract)
+                  sources.push({
+                    name: "Wikipedia",
+                    title: pg.title,
+                    text: pg.extract.slice(0, 600),
+                    url:
+                      "https://ar.wikipedia.org/wiki/" +
+                      encodeURIComponent(pg.title),
+                  });
+              });
+            })
+            .catch(() => {}),
+          fetch(
+            "https://api.duckduckgo.com/?q=" +
+              encodeURIComponent(q) +
+              "&format=json&no_html=1"
+          )
+            .then((r) => r.json())
+            .then((d) => {
+              if (d.AbstractText)
+                sources.push({
+                  name: d.AbstractSource || "DuckDuckGo",
+                  title: d.Heading,
+                  text: d.AbstractText.slice(0, 400),
+                  url: d.AbstractURL,
+                });
+            })
+            .catch(() => {}),
+        ];
+        await Promise.race([
+          Promise.all(jobs),
+          new Promise((r) => setTimeout(r, 3500)),
+        ]);
+        return sources;
+      }
+      // ===== محفوظ في الذاكرة: مكتبات الأكواد + مفاتيح الاتصال =====
+      const CODE_LIBS =
+        "💻 مكتبات الأكواد البرمجية العالمية:\n• GitHub: أكبر مكتبة أكواد ومشاريع مفتوحة المصدر في العالم، github.com\n• GitLab: مستودعات ومشاريع، gitlab.com\n• CodePen: أمثلة HTML/CSS/JavaScript تفاعلية جاهزة، codepen.io\n• PyPI: حزم Python الرسمية، pypi.org\n• npm: حزم JavaScript، npmjs.com\n• Maven Central: Java، central.sonatype.com\n• NuGet: .NET وC#، nuget.org\n• crates.io: Rust\n• RubyGems: Ruby\n• Packagist: PHP\n• pub.dev: Dart وFlutter\n• Docker Hub: حاويات جاهزة، hub.docker.com\n• Hugging Face: موديلات ذكاء اصطناعي مفتوحة، huggingface.co\n• Kaggle: بيانات وأكواد تعلم آلي\n• Stack Overflow: أسئلة وحلول المبرمجين\n• MDN: توثيق الويب، developer.mozilla.org\n• W3Schools وfreeCodeCamp: تعلم البرمجة";
+      const DIAL = {
+        تونس: "+216",
+        الجزائر: "+213",
+        المغرب: "+212",
+        ليبيا: "+218",
+        مصر: "+20",
+        السعودية: "+966",
+        الإمارات: "+971",
+        قطر: "+974",
+        الكويت: "+965",
+        عمان: "+968",
+        البحرين: "+973",
+        الأردن: "+962",
+        لبنان: "+961",
+        سوريا: "+963",
+        العراق: "+964",
+        اليمن: "+967",
+        فلسطين: "+970",
+        السودان: "+249",
+        موريتانيا: "+222",
+        فرنسا: "+33",
+        إيطاليا: "+39",
+        إسبانيا: "+34",
+        ألمانيا: "+49",
+        بريطانيا: "+44",
+        بلجيكا: "+32",
+        سويسرا: "+41",
+        هولندا: "+31",
+        البرتغال: "+351",
+        اليونان: "+30",
+        تركيا: "+90",
+        روسيا: "+7",
+        أوكرانيا: "+380",
+        بولندا: "+48",
+        السويد: "+46",
+        النرويج: "+47",
+        الدنمارك: "+45",
+        فنلندا: "+358",
+        النمسا: "+43",
+        أمريكا: "+1",
+        كندا: "+1",
+        المكسيك: "+52",
+        البرازيل: "+55",
+        الأرجنتين: "+54",
+        تشيلي: "+56",
+        كولومبيا: "+57",
+        الصين: "+86",
+        اليابان: "+81",
+        "كوريا الجنوبية": "+82",
+        الهند: "+91",
+        باكستان: "+92",
+        بنغلاديش: "+880",
+        إندونيسيا: "+62",
+        ماليزيا: "+60",
+        تايلاند: "+66",
+        فيتنام: "+84",
+        الفلبين: "+63",
+        سنغافورة: "+65",
+        أستراليا: "+61",
+        نيوزيلندا: "+64",
+        "جنوب أفريقيا": "+27",
+        نيجيريا: "+234",
+        كينيا: "+254",
+        إثيوبيا: "+251",
+        غانا: "+233",
+        السنغال: "+221",
+        مالي: "+223",
+        النيجر: "+227",
+        تشاد: "+235",
+        الكاميرون: "+237",
+        "ساحل العاج": "+225",
+        إيران: "+98",
+        أفغانستان: "+93",
+        أذربيجان: "+994",
+        جورجيا: "+995",
+        أرمينيا: "+374",
+        كازاخستان: "+7",
+        أوزبكستان: "+998",
+      };
+      function dialTool(q) {
+        if (
+          /(مكتبات.*(كود|أكواد|برمج)|وين نلقى.*كود|github|gitlab|codepen|pypi|npm)/i.test(
+            q
+          )
+        ) {
+          addMsg("user", q);
+          addMsg("bot", CODE_LIBS);
+          return true;
+        }
+        if (/(مفتاح|رمز|كود).*(اتصال|دولي|هاتف|تلفون)|dial/i.test(q)) {
+          addMsg("user", q);
+          for (let c in DIAL) {
+            if (q.includes(c)) {
+              addMsg("bot", "📞 مفتاح اتصال " + c + " هو **" + DIAL[c] + "**");
+              return true;
+            }
+          }
+          addMsg(
+            "bot",
+            "📞 مفاتيح الاتصال الدولية:\n" +
+              Object.entries(DIAL)
+                .map(([c, k]) => c + " " + k)
+                .join(" · ") +
+              "\n\nاسألني: شنو مفتاح اتصال فرنسا؟"
+          );
+          return true;
+        }
+        return false;
+      }
+      // ===== اسم وحدو = جواب فوري بصورة ومعلومات =====
+      const PEOPLE = {
+        "حاج ضيوف": "El Hadji Diouf",
+        "الحاج ضيوف": "El Hadji Diouf",
+        ميسي: "Lionel Messi",
+        نيمار: "Neymar",
+        رونالدو: "Cristiano Ronaldo",
+        باتيستوتا: "Gabriel Batistuta",
+        شكسبير: "William Shakespeare",
+        مبابي: "Kylian Mbappé",
+        صلاح: "Mohamed Salah",
+        "محمد صلاح": "Mohamed Salah",
+        بنزيما: "Karim Benzema",
+        زيدان: "Zinedine Zidane",
+        مارادونا: "Diego Maradona",
+        بيليه: "Pelé",
+        هالاند: "Erling Haaland",
+        "لامين يامال": "Lamine Yamal",
+        فينيسيوس: "Vinícius Júnior",
+        "دي بروين": "Kevin De Bruyne",
+        ليفاندوفسكي: "Robert Lewandowski",
+      };
+      function normAr(s) {
+        return s
+          .trim()
+          .replace(/[ً-ٰٟ]/g, "")
+          .replace(/^(ال)/, "")
+          .replace(/\s+/g, " ");
+      }
+      function personKey(q) {
+        let n = normAr(q);
+        for (let k in PEOPLE) {
+          if (normAr(k) === n) return k;
+        }
+        for (let k in PEOPLE) {
+          if (n.includes(normAr(k)) && n.length <= normAr(k).length + 12)
+            return k;
+        }
+        return null;
+      }
+      async function personAnswer(q) {
+        let en = PEOPLE[personKey(q)] || q.trim();
+        let l = addMsg("bot", "✦ لحظة سيدي حسام وأيسم...");
+        try {
+          let r = await fetchT(
+            "https://en.wikipedia.org/api/rest_v1/page/summary/" +
+              encodeURIComponent(en.replace(/ /g, "_")),
+            null,
+            7000
+          );
+          let d = r.ok ? await r.json() : null;
+          if (!d || !d.extract) {
+            let r2 = await fetchT(
+              "https://ar.wikipedia.org/api/rest_v1/page/summary/" +
+                encodeURIComponent(q.trim().replace(/ /g, "_")),
+              null,
+              7000
+            );
+            d = r2.ok ? await r2.json() : null;
+          }
+          if (d && d.extract) {
+            let img =
+              (d.originalimage && d.originalimage.source) ||
+              (d.thumbnail && d.thumbnail.source);
+            l.innerHTML =
+              "حاضر سيدي حسام وأيسم ✦<br><b>" +
+              (d.title || q) +
+              "</b><br>" +
+              d.extract +
+              (img
+                ? "<img src='" +
+                  img +
+                  "' style='width:100%;max-width:340px;border-radius:14px;margin-top:10px' loading='lazy'>"
+                : "") +
+              "<br><a target='_blank' href='" +
+              (d.content_urls && d.content_urls.desktop
+                ? d.content_urls.desktop.page
+                : "#") +
+              "'>المصدر: Wikipedia ↗</a>";
+            return;
+          }
+          throw 0;
+        } catch (e) {
+          try {
+            let ans = await raceTimeout(
+              askOR("شكون هو " + q + "؟ اعطيني معلومات كاملة عليه بالتونسي"),
+              20000,
+              null
+            );
+            l.textContent =
+              ans ||
+              "سيدي حسام وأيسم، ما لقيتش معلومات على " +
+                q +
+                "، جرّب الاسم الكامل.";
+          } catch (e2) {
+            l.textContent =
+              "سيدي حسام وأيسم، الخدمة مشغولة توا، عاود بعد شوية.";
+          }
+        }
+      }
+      const LOCAL = [
+        [
+          /^(اه|آه|ايه|إيه|مم+|همم+)[.!؟?]*$/,
+          "أهلا بيك سيدي حسام وأيسم 😄 «اه» هذي فيها برشا معاني! قلّي، شنوة حاجتك؟ وإلا فما حاجة مقلقتك وتحب تحكي عليها؟",
+        ],
+        [
+          /^(سلام|السلام عليكم|اهلا|أهلا|صباح الخير|مساء الخير|شنحوالك|لاباس)[.!؟?]*$/,
+          "أهلا بيك سيدي حسام وأيسم! شنحوالك، لاباس؟ ✦ شنو نعاونك اليوم؟",
+        ],
+        [
+          /^(شكرا|يعيشك|بارك الله فيك|merci)[.!؟?]*$/,
+          "يعيشك سيدي حسام وأيسم 🙏 أنا ديما في خدمتك، شنو آخر؟",
+        ],
+        [
+          /^(باهي|اوكي|ok|تمام|مفهوم|صحيت)[.!؟?]*$/,
+          "باهي سيدي حسام وأيسم 👍 كمّل، أنا نسمع فيك.",
+        ],
+        [
+          /^(شكونك|شكون انت|شنو اسمك)[.!؟?]*$/,
+          "أنا SPARK AI ✦ ذكاء تونسي صنعني سيدي حسام وأيسم، وأسرع وأذكى واحد فيهم الكل 🇹🇳",
+        ],
+        [
+          /^(باي|الى اللقاء|تصبح على خير)[.!؟?]*$/,
+          "بسلامة سيدي حسام وأيسم 👋 نتلاقاو قريب!",
+        ],
+      ];
+      function localBrain(q) {
+        let n = q.trim().toLowerCase();
+        for (let [r, a] of LOCAL) if (r.test(n)) return a;
+        return null;
+      }
+      function cacheGet(q) {
+        try {
+          return (
+            JSON.parse(localStorage.getItem("spark_cache") || "{}")[
+              q.trim().toLowerCase()
+            ] || null
+          );
+        } catch (e) {
+          return null;
+        }
+      }
+      function cacheSet(q, a) {
+        try {
+          let c = JSON.parse(localStorage.getItem("spark_cache") || "{}");
+          c[q.trim().toLowerCase()] = a;
+          let k = Object.keys(c);
+          if (k.length > 200) delete c[k[0]];
+          localStorage.setItem("spark_cache", JSON.stringify(c));
+        } catch (e) {}
+      }
+      function tryLocalTools(q) {
+        let lb = localBrain(q);
+        if (lb) {
+          addMsg("user", q);
+          addMsg("bot", lb);
+          return true;
+        }
+        let cached = cacheGet(q);
+        if (cached && q.length > 8) {
+          addMsg("user", q);
+          addMsg("bot", cached);
+          return true;
+        }
+        if (
+          /(من صنعك|شكون صنعك|شكون عملك|من عملك|شكون خلقك|من برمجك)/.test(q)
+        ) {
+          addMsg("user", q);
+          addMsg(
+            "bot",
+            "✦ صنعني **سيدي حسام وأيسم**، وأنا في خدمتك سيدي حسام وأيسم 🇹🇳"
+          );
+          return true;
+        }
+        if (personKey(q)) {
+          addMsg("user", q);
+          personAnswer(q);
+          return true;
+        }
+        if (dialTool(q)) return true;
+        let m;
+        // حاسبة: احسب 12*5+3
+        if ((m = q.match(/احسب\s*[:：]?\s*([0-9+\-*/().\s^%]+)$/))) {
+          addMsg("user", q);
+          try {
+            let expr = m[1].replace(/\^/g, "**");
+            if (!/^[0-9+\-*/().\s%*]+$/.test(expr)) throw 0;
+            let v = Function("return (" + expr + ")")();
+            addMsg(
+              "bot",
+              "🧮 " + m[1].trim() + " = **" + Math.round(v * 1e10) / 1e10 + "**"
+            );
+          } catch (e) {
+            addMsg("bot", "❌ ما فهمتش العملية، مثال: احسب 12*5+3");
+          }
+          return true;
+        }
+        // معادلة درجة ثانية ax²+bx+c=0
+        if (
+          (m = q.match(
+            /حل\s*(?:المعادلة)?\s*[:：]?\s*(-?\d*\.?\d*)\s*x\s*(?:²|\^2)\s*([+-]\s*\d*\.?\d*)\s*x\s*([+-]\s*\d+\.?\d*)\s*=\s*0/i
+          ))
+        ) {
+          addMsg("user", q);
+          let a = parseFloat(m[1] || "1"),
+            b = parseFloat(m[2].replace(/\s/g, "")),
+            c = parseFloat(m[3].replace(/\s/g, ""));
+          let D = b * b - 4 * a * c;
+          let txt =
+            "📐 المعادلة: " +
+            a +
+            "x² " +
+            (b >= 0 ? "+" : "") +
+            b +
+            "x " +
+            (c >= 0 ? "+" : "") +
+            c +
+            " = 0\nالمميز Δ = b²-4ac = " +
+            b +
+            "² - 4×" +
+            a +
+            "×" +
+            c +
+            " = " +
+            D +
+            "\n";
+          if (D > 0)
+            txt +=
+              "Δ>0: زوز حلول\nx₁ = (-b-√Δ)/2a = " +
+              (-b - Math.sqrt(D)) / (2 * a) +
+              "\nx₂ = (-b+√Δ)/2a = " +
+              (-b + Math.sqrt(D)) / (2 * a);
+          else if (D === 0) txt += "Δ=0: حل واحد x = -b/2a = " + -b / (2 * a);
+          else txt += "Δ<0: ما فماش حلول حقيقية";
+          addMsg("bot", txt);
+          return true;
+        }
+        // نسبة مئوية
+        if ((m = q.match(/(\d+\.?\d*)\s*%\s*(?:من|متاع)\s*(\d+\.?\d*)/))) {
+          addMsg("user", q);
+          addMsg(
+            "bot",
+            "🧮 " + m[1] + "% من " + m[2] + " = " + (m[1] / 100) * m[2]
+          );
+          return true;
+        }
+        // تحويل وحدات
+        let units = {
+          كم: ["ميل", 0.621371],
+          ميل: ["كم", 1.60934],
+          كغ: ["رطل", 2.20462],
+          رطل: ["كغ", 0.453592],
+          متر: ["قدم", 3.28084],
+          قدم: ["متر", 0.3048],
+          لتر: ["غالون", 0.264172],
+        };
+        if ((m = q.match(/حوّل\s*(\d+\.?\d*)\s*(كم|ميل|كغ|رطل|متر|قدم|لتر)/))) {
+          addMsg("user", q);
+          let u = units[m[2]];
+          addMsg(
+            "bot",
+            "🔄 " +
+              m[1] +
+              " " +
+              m[2] +
+              " = " +
+              Math.round(m[1] * u[1] * 1000) / 1000 +
+              " " +
+              u[0]
+          );
+          return true;
+        }
+        // مؤشر كتلة الجسم
+        if (
+          (m =
+            q.match(/BMI|مؤشر كتلة/i) &&
+            q.match(/(\d+\.?\d*)\s*كغ/) &&
+            q.match(/(\d+\.?\d*)\s*(?:م|متر|سم)/))
+        ) {
+          addMsg("user", q);
+          let w = parseFloat(q.match(/(\d+\.?\d*)\s*كغ/)[1]),
+            h = parseFloat(q.match(/(\d+\.?\d*)\s*(?:م|متر|سم)/)[1]);
+          if (h > 3) h /= 100;
+          let bmi = w / (h * h);
+          let cat =
+            bmi < 18.5
+              ? "نقص في الوزن"
+              : bmi < 25
+              ? "وزن طبيعي ✅"
+              : bmi < 30
+              ? "زيادة وزن"
+              : "سمنة";
+          addMsg(
+            "bot",
+            "⚖ BMI = " +
+              w +
+              " ÷ (" +
+              h +
+              "×" +
+              h +
+              ") = " +
+              bmi.toFixed(1) +
+              "\nالحالة: " +
+              cat +
+              "\n(معلومة عامة، موش تشخيص طبي)"
+          );
+          return true;
+        }
+        return false;
+      }
+      // ===== SPARK ADAPTIVE MEMORY BRAIN (client-side, no server needed) =====
+      function factsKey() {
+        return "spark_facts_" + (currentUser ? currentUser.email : "guest");
+      }
+      function loadFacts() {
+        try {
+          let d = JSON.parse(localStorage.getItem(factsKey()) || "[]");
+          return Array.isArray(d) ? d : [];
+        } catch (e) {
+          return [];
+        }
+      }
+      function saveFacts(f) {
+        localStorage.setItem(factsKey(), JSON.stringify(f.slice(-100)));
+      }
+      function memoryPrompt() {
+        let f = loadFacts();
+        if (!f.length) return "";
+        return (
+          "\nPERSISTENT SPARK MEMORY (learned from previous conversations, use only when relevant, current instructions win, never invent memories):\n" +
+          f.map((x, i) => i + 1 + ". [" + x.category + "] " + x.text).join("\n")
+        );
+      }
+      async function learnFromExchange(userMessage, assistantMessage) {
+        if (!userMessage || !assistantMessage) return;
+        try {
+          let out = await callOR([
+            {
+              role: "system",
+              content:
+                "Extract only user-supported long-term memory. Return valid JSON only.",
+            },
+            {
+              role: "user",
+              content:
+                'Extract ONLY useful long-term info: stable preferences, ongoing projects and decisions, explicit corrections, instructions to remember. Do NOT store passwords, API keys, secrets, financial or sensitive medical info, temporary questions, guesses. Return ONLY JSON: {"facts":[{"text":"concise fact","category":"preference|project|correction|instruction"}]} or {"facts":[]}.\nUSER: ' +
+                userMessage.slice(0, 3000) +
+                "\nASSISTANT: " +
+                assistantMessage.slice(0, 3000),
+            },
+          ]);
+          let clean = out
+            .replace(/^```json\s*/i, "")
+            .replace(/^```\s*/, "")
+            .replace(/\s*```$/, "")
+            .trim();
+          let start = clean.indexOf("{"),
+            end = clean.lastIndexOf("}");
+          if (start < 0 || end < 0) return;
+          let extracted = JSON.parse(clean.slice(start, end + 1));
+          if (!Array.isArray(extracted.facts)) return;
+          let facts = loadFacts();
+          for (let item of extracted.facts.slice(0, 5)) {
+            if (
+              typeof item.text !== "string" ||
+              item.text.length < 5 ||
+              item.text.length > 400
+            )
+              continue;
+            if (/sk-or|password|كلمة السر|مفتاح/i.test(item.text)) continue;
+            if (
+              !facts.some(
+                (o) => o.text.toLowerCase() === item.text.toLowerCase()
+              )
+            )
+              facts.push({
+                text: item.text,
+                category: String(item.category || "preference"),
+                learnedAt: new Date().toISOString(),
+              });
+          }
+          saveFacts(facts);
+        } catch (e) {}
+      }
+      async function send() {
+        let q = $("inp").value.trim();
+        if (!q && !pendingImage) return;
+        if (!currentId) newChat(true);
+        $("inp").value = "";
+        if (pendingImage) {
+          let img = pendingImage;
+          clearImage();
+          addMedia(
+            "user",
+            "<img class='gen' src='" + img + "'>",
+            "[صورة] " + q
+          );
+          await analyzeImage(q, img);
+          return;
+        }
+        let lastUser =
+          [...document.querySelectorAll(".m.user")].pop()?.textContent || "";
+        if (
+          /^(من الانترنت|اي|نعم)$/.test(q.trim()) &&
+          /(صورة|تصويرة)/.test(lastUser)
+        ) {
+          addMsg("user", q);
+          makeImage(lastUser);
+          return;
+        }
+        if (/(طقس|الطقس)/.test(q)) {
+          addMsg("user", q);
+          await showWeather(q);
+          return;
+        }
+        if (/^ترجم/.test(q)) {
+          addMsg("user", q);
+          await doTranslate(q);
+          return;
+        }
+        if (
+          (/(صمم|ارسم|اخرج|أخرج|جيب|هات|ابحث|لوج|وريني|اعطيني|ابعثلي|نحب|اريد|أريد|حضر)/.test(
+            q
+          ) &&
+            /(صورة|تصويرة)/.test(q)) ||
+          /^(صورة|تصويرة)\s/.test(q)
+        ) {
+          addMsg("user", q);
+          makeImage(q);
+          return;
+        }
+        if (/(خريطة|وين يجي|وين تجي)/.test(q)) {
+          addMsg("user", q);
+          showMap(q);
+          return;
+        }
+        if (pendingImage) {
+          let img = pendingImage;
+          clearImage();
+          addMedia(
+            "user",
+            "<img class='gen' src='" + img + "'>",
+            "[صورة] " + q
+          );
+          await analyzeImage(q, img);
+          return;
+        }
+        if (/(المواقع الموثوقة|المصادر الموثوقة)/.test(q)) {
+          addMsg("user", q);
+          await trustedSearch(q);
+          return;
+        }
+        if (/(قمر صناعي|محطة الفضاء|ISS|من الفضاء)/i.test(q)) {
+          addMsg("user", q);
+          await satellite(q);
+          return;
+        }
+        if (/(طقس|الطقس)/.test(q)) {
+          addMsg("user", q);
+          await showWeather(q);
+          return;
+        }
+        if (/^ترجم/.test(q)) {
+          addMsg("user", q);
+          await doTranslate(q);
+          return;
+        }
+        if (
+          (/(صمم|ارسم|اخرج|أخرج|جيب|هات|ابحث|لوج|وريني|اعطيني|ابعثلي|نحب|اريد|أريد|حضر|اصنع|اعمل|اخلق|انشئ|أنشئ)/.test(
+            q
+          ) &&
+            /(صورة|تصويرة)/.test(q)) ||
+          /^(صورة|تصويرة)\s/.test(q)
+        ) {
+          addMsg("user", q);
+          makeImage(q);
+          return;
+        }
+        if (/(خريطة|وين يجي|وين تجي)/.test(q)) {
+          addMsg("user", q);
+          showMap(q);
+          return;
+        }
+        if (tryLocalTools(q)) return;
+        if (/^(تذكّر|تذكر|احفظ)(\s|:)/.test(q)) {
+          addMsg("user", q);
+          let fact = q.replace(/^(تذكّر|تذكر|احفظ)\s*:?\s*/, "").trim();
+          if (!fact) {
+            addMsg("bot", "شنو تحبني نتذكّر؟ اكتب: تذكّر أنا اسمي...");
+            return;
+          }
+          let facts = loadFacts();
+          if (facts.some((f) => f.text.toLowerCase() === fact.toLowerCase())) {
+            addMsg("bot", "🧠 هذي محفوظة عندي من قبل.");
+            return;
+          }
+          facts.push({
+            text: fact,
+            category: "instruction",
+            learnedAt: new Date().toISOString(),
+          });
+          saveFacts(facts);
+          learn(fact);
+          addMsg(
+            "bot",
+            "✅ حفظتها في ذاكرتي، ما ننساهاش حتى كان تسكّر الموقع."
+          );
+          return;
+        }
+        addMsg("user", q);
+
+        let loading = addMsg("bot", "✦ SPARK يفكّر ويبحث...");
+        try {
+          let ans = await raceTimeout(askOR(q), 40000, null);
+          if (!ans) throw new Error("الخدمة بطيئة برشا");
+          loading.textContent = ans;
+          cacheSet(q, ans);
+          let c = chats.find((x) => x.id === currentId);
+          if (c) {
+            c.messages[c.messages.length - 1].text = ans;
+            saveChats();
+          }
+          addFeedback(q, ans); /* autoLearn off for speed */
+        } catch (e) {
+          loading.textContent =
+            "❌ مشكلة: " +
+            e.message +
+            "\nجرّب: طفّي 🌐 الانترنت من القائمة، ولا بدّل الموديل لـ Auto مجاني.";
+        }
+      }
+      $("inp").addEventListener("keydown", (e) => {
+        if (e.key === "Enter") send();
+      });
+      applyTheme();
+      renderHistory();
+      let saved = localStorage.getItem("spark_user");
+      if (saved) {
+        currentUser = JSON.parse(saved);
+        loadKey();
+        finishLogin();
+      }
+    </script>
+  </body>
+</html>
